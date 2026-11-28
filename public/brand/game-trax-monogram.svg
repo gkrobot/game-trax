@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 100">
+  <text x="12" y="76"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="78" font-weight="700"
+        letter-spacing="-7" fill="#2B1A1C">gt</text>
+  <circle cx="83" cy="13" r="4.5" fill="#B91C1C"/>
+  <circle cx="91" cy="21" r="4.5" fill="#B91C1C"/>
+  <circle cx="99" cy="29" r="4.5" fill="#B91C1C"/>
+  <rect x="25" y="88" width="77" height="6" rx="3" fill="#7F1D1D"/>
+</svg>
