@@ -17,7 +17,7 @@ async function api(path, options = {}) {
 }
 
 function show(id) {
-  for (const section of ["setup", "login", "app"]) $(`#${section}`).hidden = section !== id;
+  for (const section of ["login", "app"]) $(`#${section}`).hidden = section !== id;
 }
 
 function todayIso() {
@@ -318,7 +318,7 @@ function openTab(name) {
 }
 for (const b of document.querySelectorAll(".tab-button")) b.addEventListener("click", () => openTab(b.dataset.tab));
 
-// ---------- Session, login, setup ----------
+// ---------- Session and login ----------
 function enterApp() {
   show("app");
   openTab("log");
@@ -328,8 +328,6 @@ $("#logout").addEventListener("click", async () => {
   await api("/api/logout", { method: "POST" }).catch(() => {});
   location.reload();
 });
-
-$("#show-setup")?.addEventListener("click", () => show("setup"));
 
 $("#step-password").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -368,38 +366,6 @@ $("#step-code").addEventListener("submit", async (event) => {
 $("#back").addEventListener("click", () => {
   $("#step-code").hidden = true;
   $("#step-password").hidden = false;
-});
-
-$("#setup-start").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  $("#setup-error").textContent = "";
-  try {
-    const data = await api("/api/setup/start", {
-      method: "POST",
-      body: { username: form.username.value, password: form.password.value, setupToken: form.setupToken.value },
-    });
-    $("#setup-key").textContent = data.key;
-    $("#setup-key-step").hidden = false;
-    form.hidden = true;
-  } catch (err) {
-    $("#setup-error").textContent = err.message;
-  }
-});
-
-$("#setup-confirm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  $("#setup-error").textContent = "";
-  try {
-    await api("/api/setup/confirm", {
-      method: "POST",
-      body: { username: $("#setup-start").username.value, code: form.code.value },
-    });
-    location.reload();
-  } catch (err) {
-    $("#setup-error").textContent = err.message;
-  }
 });
 
 async function boot() {
