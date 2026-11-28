@@ -238,7 +238,7 @@ async function renderHistory() {
     edit.append(dateLabel, gameLabel, winnerLabel);
 
     const actions = document.createElement("div");
-    actions.className = "inline-form";
+    actions.className = "inline-form actions";
     const save = document.createElement("button");
     save.type = "button";
     save.className = "secondary";
