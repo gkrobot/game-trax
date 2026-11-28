@@ -47,8 +47,6 @@ button.tab-button[aria-current="page"] { background: var(--accent); color: #fff;
 .key { font-family: ui-monospace, monospace; background: var(--accent-soft); padding: 0.6rem; border-radius: 10px; word-break: break-all; }
 .winner-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.7rem; margin-top: 0.4rem; }
 .winner-grid button { padding: 1.1rem 0.8rem; font-size: 1.05rem; border-radius: var(--radius); box-shadow: var(--shadow); }
-.winner-grid button.player-b { background: #fff; color: var(--accent-deep); border: 2px solid var(--accent); }
-.winner-grid button.player-b:hover { background: var(--accent-soft); }
 .winner-grid button[aria-pressed="true"] { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
 button:disabled { opacity: 0.45; cursor: not-allowed; background: var(--accent); }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
