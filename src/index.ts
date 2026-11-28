@@ -6,7 +6,9 @@ import {
   deleteGame,
   deletePlayer,
   deleteResult,
+  exportData,
   getStats,
+  importData,
   listGames,
   listPlayers,
   listResults,
@@ -73,6 +75,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     return send(await dispatch(kind, method, rid, body, env, url));
   }
   if (pathname === "/api/stats" && method === "GET") return send(await getStats(env.DB));
+  if (pathname === "/api/export" && method === "GET") return send(await exportData(env.DB));
+  if (pathname === "/api/import" && method === "POST") return send(await importData(env.DB, body ?? {}));
   return json({ error: "not found" }, 404);
 }
 

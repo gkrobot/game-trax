@@ -171,3 +171,108 @@ export async function getStats(db: D1Database): Promise<Result> {
 
   return { status: 200, body: { totalGames, players, games: perGame } };
 }
+
+const MAX_BACKUP_ROWS = 20000;
+const BACKUP_FORMAT = "game-trax-backup";
+
+function backupId(value: unknown): string | null {
+  return typeof value === "string" && value.length > 0 && value.length <= 100 ? value : null;
+}
+
+// Everything in one JSON document, in the format importData reads back.
+export async function exportData(db: D1Database): Promise<Result> {
+  const [players, games, results] = await Promise.all([
+    db.prepare("SELECT id, name FROM players ORDER BY rowid").all(),
+    db.prepare("SELECT id, name FROM games ORDER BY rowid").all(),
+    db.prepare("SELECT id, played_on, game_id, winner_id FROM results ORDER BY played_on, rowid").all(),
+  ]);
+  return {
+    status: 200,
+    body: {
+      format: BACKUP_FORMAT,
+      version: 1,
+      exported_at: new Date().toISOString(),
+      players: players.results,
+      games: games.results,
+      results: results.results,
+    },
+  };
+}
+
+// Adds or updates players, games, and results by ID. Safe to run more than once.
+// Everything runs in one batch, so a bad row changes nothing.
+export async function importData(db: D1Database, body: Json): Promise<Result> {
+  const bad = (error: string): Result => ({ status: 400, body: { error } });
+  if (body.format !== BACKUP_FORMAT || body.version !== 1) {
+    return bad("this isn't a game-trax backup (format game-trax-backup, version 1)");
+  }
+  if (!Array.isArray(body.players) || !Array.isArray(body.games) || !Array.isArray(body.results)) {
+    return bad("backup must include players, games, and results lists");
+  }
+  const players = body.players as Json[];
+  const games = body.games as Json[];
+  const results = body.results as Json[];
+  if (players.length + games.length + results.length > MAX_BACKUP_ROWS) {
+    return bad("backup is too large");
+  }
+
+  const now = new Date().toISOString();
+  const statements: D1PreparedStatement[] = [];
+
+  for (const p of players) {
+    const id = backupId(p?.id);
+    const name = text(p?.name, 40);
+    if (!id || !name) return bad("each player needs an id and a name (up to 40 characters)");
+    statements.push(
+      db
+        .prepare(
+          "INSERT INTO players (id, name, created_at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name",
+        )
+        .bind(id, name, now),
+    );
+  }
+
+  for (const g of games) {
+    const id = backupId(g?.id);
+    const name = text(g?.name, 60);
+    if (!id || !name) return bad("each game needs an id and a name (up to 60 characters)");
+    statements.push(
+      db
+        .prepare(
+          "INSERT INTO games (id, name, created_at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name",
+        )
+        .bind(id, name, now),
+    );
+  }
+
+  for (const r of results) {
+    const id = backupId(r?.id);
+    const gameId = backupId(r?.game_id);
+    const winnerId = backupId(r?.winner_id);
+    if (!id || !gameId || !winnerId || !isValidDate(r?.played_on)) {
+      return bad("each result needs an id, a real played_on date, a game_id, and a winner_id");
+    }
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO results (id, played_on, game_id, winner_id, created_at) VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET played_on = excluded.played_on,
+             game_id = excluded.game_id, winner_id = excluded.winner_id`,
+        )
+        .bind(id, r.played_on, gameId, winnerId, now),
+    );
+  }
+
+  try {
+    await db.batch(statements);
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      return bad("a player or game name in the backup is already used by a different entry");
+    }
+    if (err instanceof Error && /FOREIGN KEY constraint failed/i.test(err.message)) {
+      return bad("a result points to a game or player that isn't in the backup or the database");
+    }
+    throw err;
+  }
+  return { status: 200, body: { ok: true, players: players.length, games: games.length, results: results.length } };
+}

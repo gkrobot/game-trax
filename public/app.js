@@ -307,6 +307,44 @@ async function removeItem(kind, id) {
   }
 }
 
+$("#export-btn").addEventListener("click", async () => {
+  try {
+    const data = await api("/api/export");
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `game-trax-backup-${todayIso()}.json`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $("#backup-status").textContent = `Downloaded ${data.results.length} results.`;
+  } catch (err) {
+    $("#backup-status").textContent = err.message;
+  }
+});
+
+$("#import-file").addEventListener("change", () => {
+  $("#import-btn").disabled = $("#import-file").files.length === 0;
+});
+
+$("#import-btn").addEventListener("click", async () => {
+  const file = $("#import-file").files[0];
+  if (!file) return;
+  $("#import-btn").disabled = true;
+  try {
+    const body = JSON.parse(await file.text());
+    const r = await api("/api/import", { method: "POST", body });
+    $("#backup-status").textContent = `Restored ${r.players} players, ${r.games} games, and ${r.results} results.`;
+    $("#import-file").value = "";
+    renderManage();
+  } catch (err) {
+    $("#backup-status").textContent = err instanceof SyntaxError ? "That file isn't valid JSON." : err.message;
+    $("#import-btn").disabled = $("#import-file").files.length === 0;
+  }
+});
+
 $("#form-player").addEventListener("submit", async (event) => {
   event.preventDefault();
   try {

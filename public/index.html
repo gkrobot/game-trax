@@ -87,6 +87,17 @@
         </form>
         <ul id="manage-games" class="plain"></ul>
         <p class="status" id="manage-status" role="status"></p>
+
+        <h2>Backup</h2>
+        <div class="card">
+          <p class="hint">Download all players, games, and results as a JSON file. Restoring a file adds or updates items by ID, so restoring the same file twice is safe.</p>
+          <p><button type="button" id="export-btn">Download backup</button></p>
+          <label>Restore from a backup file
+            <input id="import-file" type="file" accept="application/json,.json">
+          </label>
+          <p><button type="button" id="import-btn" class="secondary" disabled>Restore backup</button></p>
+          <p class="status" id="backup-status" role="status"></p>
+        </div>
       </section>
     </section>
   </main>
