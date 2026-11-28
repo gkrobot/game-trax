@@ -14,7 +14,7 @@
       <h1>Set up game-trax</h1>
       <p class="hint">Each person sets up their own login. Use the setup token you saved in the Worker's secrets. Setup for a username can only run once.</p>
       <form id="setup-start">
-        <label>Username <input name="username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+        <label>Username <input name="username" autocomplete="username" required></label>
         <label>Password <input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
         <label>Setup token <input name="setupToken" type="password" autocomplete="off" required></label>
         <button type="submit">Continue</button>
@@ -33,7 +33,7 @@
     <section id="login" hidden>
       <h1 class="brand">game-trax</h1>
       <form id="step-password" hidden>
-        <label>Username <input name="username" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+        <label>Username <input name="username" autocomplete="username" required></label>
         <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
         <button type="submit">Continue</button>
       </form>
