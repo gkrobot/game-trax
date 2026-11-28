@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>game-trax</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <main>
+    <section id="setup" hidden>
+      <h1>Set up game-trax</h1>
+      <p class="hint">Each person sets up their own login. Use the setup token you saved in the Worker's secrets. Setup for a username can only run once.</p>
+      <form id="setup-start">
+        <label>Username <input name="username" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+        <label>Setup token <input name="setupToken" type="password" autocomplete="off" required></label>
+        <button type="submit">Continue</button>
+      </form>
+      <div id="setup-key-step" hidden>
+        <p>Add this account to Passwords or your authenticator app with <b>Enter setup key</b>, time-based, 6 digits, 30 seconds. Name it <code>game-trax</code>.</p>
+        <p class="key" id="setup-key"></p>
+        <form id="setup-confirm">
+          <label>Authenticator code <input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
+          <button type="submit">Confirm</button>
+        </form>
+      </div>
+      <p id="setup-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="login" hidden>
+      <h1 class="brand">game-trax</h1>
+      <form id="step-password" hidden>
+        <label>Username <input name="username" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Continue</button>
+      </form>
+      <form id="step-code" hidden>
+        <p>Enter the 6-digit code from your authenticator app.</p>
+        <label>Authenticator code <input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
+        <button type="submit">Sign in</button>
+        <button type="button" id="back" class="secondary">Back</button>
+      </form>
+      <p id="login-error" class="error" role="alert"></p>
+      <p><button type="button" id="show-setup" class="secondary">First time? Set up your login</button></p>
+    </section>
+
+    <section id="app" hidden>
+      <header class="topbar">
+        <h1 class="brand">game-trax</h1>
+        <button id="logout" type="button" class="secondary">Sign out</button>
+      </header>
+      <nav>
+        <button type="button" data-tab="log" class="tab-button">Log a game</button>
+        <button type="button" data-tab="stats" class="tab-button">Stats</button>
+        <button type="button" data-tab="history" class="tab-button">History</button>
+        <button type="button" data-tab="manage" class="tab-button">Players &amp; games</button>
+      </nav>
+
+      <section id="tab-log" class="tab">
+        <h2>Log a game</h2>
+        <div class="card">
+          <label>Date <input id="log-date" type="date" required></label>
+          <label>Game
+            <select id="log-game"></select>
+          </label>
+          <p class="hint">Pick the winner to save the result.</p>
+          <div id="log-winners" class="winner-grid"></div>
+          <p id="log-status" class="status" role="status"></p>
+        </div>
+      </section>
+
+      <section id="tab-stats" class="tab" hidden>
+        <h2>Overall</h2>
+        <div id="stats-players" class="stat-grid"></div>
+        <h2>By game</h2>
+        <div id="stats-games"></div>
+      </section>
+
+      <section id="tab-history" class="tab" hidden>
+        <h2>History</h2>
+        <div class="toolbar">
+          <label>Game <select id="filter-game"></select></label>
+          <label>Winner <select id="filter-player"></select></label>
+        </div>
+        <p class="hint" id="history-count" role="status"></p>
+        <div id="history-list"></div>
+      </section>
+
+      <section id="tab-manage" class="tab" hidden>
+        <h2>Players</h2>
+        <form id="form-player" class="inline-form">
+          <input id="player-name" maxlength="40" placeholder="New player name" required>
+          <button type="submit">Add player</button>
+        </form>
+        <ul id="manage-players" class="plain"></ul>
+
+        <h2>Games</h2>
+        <form id="form-game" class="inline-form">
+          <input id="game-name" maxlength="60" placeholder="New game name" required>
+          <button type="submit">Add game</button>
+        </form>
+        <ul id="manage-games" class="plain"></ul>
+        <p class="status" id="manage-status" role="status"></p>
+      </section>
+    </section>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
