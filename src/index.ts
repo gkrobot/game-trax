@@ -26,7 +26,8 @@ export interface Env {
 
 const SESSION_COOKIE = "gt_session";
 const PENDING_COOKIE = "gt_pending";
-const SESSION_TTL = 60 * 60 * 12;
+const SESSION_IDLE_SECONDS = 60 * 60 * 36; // signed out after 36 hours without activity
+const SESSION_MAX_SECONDS = 60 * 60 * 24 * 30; // hard limit: 30 days from sign-in
 const PENDING_TTL = 300;
 const MAX_CODE_ATTEMPTS = 3;
 const USERNAME_RE = /^[a-z0-9]{2,32}$/;
@@ -41,7 +42,8 @@ export default {
       return withSecurityHeaders(await env.ASSETS.fetch(request));
     }
     try {
-      return withSecurityHeaders(await handleApi(request, env, url));
+      const res = await handleApi(request, env, url);
+      return withSecurityHeaders(await withRefreshedSession(request, env, url, res));
     } catch (err) {
       console.error(err);
       return json({ error: "server error" }, 500);
@@ -173,10 +175,8 @@ async function loginCode(request: Request, env: Env, url: URL): Promise<Response
     return json({ error: "invalid code" }, 401, { "Set-Cookie": cookie(PENDING_COOKIE, token, remaining, "/api/login") });
   }
 
-  const exp = Math.floor(Date.now() / 1000) + SESSION_TTL;
-  const token = await signedToken(env, `session:${exp}:${account.username}`, `${exp}.${account.username}`);
   const res = json({ ok: true, username: account.username }, 200, {
-    "Set-Cookie": cookie(SESSION_COOKIE, token, SESSION_TTL, "/"),
+    "Set-Cookie": await issueSessionCookie(env, account.username, Math.floor(Date.now() / 1000)),
   });
   res.headers.append("Set-Cookie", cookie(PENDING_COOKIE, "", 0, "/api/login"));
   return res;
@@ -187,16 +187,43 @@ function logout(request: Request, url: URL): Response {
   return json({ ok: true }, 200, { "Set-Cookie": cookie(SESSION_COOKIE, "", 0, "/") });
 }
 
-// Session cookie: "<exp>.<username>.<hmac>". Returns the signed-in username, or null.
-async function sessionUser(request: Request, env: Env): Promise<string | null> {
+// Session cookie: "<exp>.<iat>.<username>.<hmac>". iat = sign-in time (Unix seconds).
+// Returns the session if the signature and both limits hold, else null.
+async function readSession(request: Request, env: Env): Promise<{ username: string; iat: number } | null> {
   const raw = readCookie(request, SESSION_COOKIE);
   if (!raw) return null;
-  const [expStr, username, sig] = raw.split(".");
+  const [expStr, iatStr, username, sig] = raw.split(".");
   const exp = Number(expStr);
-  if (!username || !sig || !Number.isInteger(exp) || exp * 1000 < Date.now()) return null;
-  const expected = await hmacHex(env.SESSION_SECRET, `session:${expStr}:${username}`);
-  if (!timingSafeEqual(enc.encode(sig), enc.encode(expected))) return null;
-  return (await getAccount(env, username)) ? username : null;
+  const iat = Number(iatStr);
+  const now = Math.floor(Date.now() / 1000);
+  if (!username || !sig || !Number.isInteger(exp) || !Number.isInteger(iat)) return null;
+  if (exp <= now || iat + SESSION_MAX_SECONDS <= now) return null;
+  const expected = await hmacHex(env.SESSION_SECRET, `session:${expStr}:${iatStr}:${username}`);
+  return timingSafeEqual(enc.encode(sig), enc.encode(expected)) ? { username, iat } : null;
+}
+
+// Expiry slides forward on each request (idle timeout), but never past sign-in + 30 days.
+async function issueSessionCookie(env: Env, username: string, iat: number): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const exp = Math.min(now + SESSION_IDLE_SECONDS, iat + SESSION_MAX_SECONDS);
+  const token = await signedToken(env, `session:${exp}:${iat}:${username}`, `${exp}.${iat}.${username}`);
+  return cookie(SESSION_COOKIE, token, exp - now, "/");
+}
+
+// Re-issues the session cookie on every signed-in API call, which resets the idle timeout.
+async function withRefreshedSession(request: Request, env: Env, url: URL, res: Response): Promise<Response> {
+  const { pathname } = url;
+  if (!pathname.startsWith("/api/") || pathname.startsWith("/api/login") || pathname === "/api/logout") return res;
+  const session = await readSession(request, env);
+  if (session) res.headers.append("Set-Cookie", await issueSessionCookie(env, session.username, session.iat));
+  return res;
+}
+
+// Returns the signed-in username, or null.
+async function sessionUser(request: Request, env: Env): Promise<string | null> {
+  const session = await readSession(request, env);
+  if (!session) return null;
+  return (await getAccount(env, session.username)) ? session.username : null;
 }
 
 // Pending cookie: "<exp>.<username>.<attempts>.<hmac>".
