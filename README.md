@@ -15,6 +15,7 @@
 - **Stats:** overall wins for each player, and a breakdown by game with each player's wins and the last time that game was played.
 - **History:** every result by date. Filter by game or winner, and edit or delete any result.
 - **Players & games:** add players and games as you need them. A name can't be reused, ignoring case.
+- **Backup:** download everything as a JSON file, and restore it later. Restoring adds or updates items by ID.
 
 ## Setup (no terminal needed)
 
