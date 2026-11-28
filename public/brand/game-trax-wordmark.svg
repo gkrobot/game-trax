@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 100">
+  <g transform="translate(4 7) scale(.78)">
+    <g transform="rotate(11 77 43)">
+      <rect x="51" y="7" width="48" height="70" rx="8" fill="#F87171"/>
+      <path d="M75 22 L83 30 L75 38 L67 30 Z" fill="#FFFFFF"/>
+      <circle cx="88" cy="62" r="3.2" fill="#FFFFFF"/>
+    </g>
+    <rect x="9" y="35" width="70" height="70" rx="13" fill="#B91C1C"/>
+    <circle cx="28" cy="54" r="6.2" fill="#FFFFFF"/>
+    <circle cx="44" cy="70" r="6.2" fill="#FFFFFF"/>
+    <circle cx="60" cy="86" r="6.2" fill="#FFFFFF"/>
+  </g>
+  <text x="94" y="65" font-family="Arial, Helvetica, sans-serif"
+        font-size="51" font-weight="700" fill="#2B1A1C">game-trax</text>
+  <rect x="189" y="80" width="83" height="6" rx="3" fill="#7F1D1D"/>
+</svg>
