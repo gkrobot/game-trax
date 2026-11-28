@@ -14,3 +14,6 @@ database_name = "game-trax"
 # Replace with the ID printed by: npx wrangler d1 create game-trax
 database_id = "1b8a48dc-5912-421e-a4b9-55f473a4082e"
 migrations_dir = "migrations"
+
+# Preview builds (npx wrangler preview) use the same database as production.
+[previews]
