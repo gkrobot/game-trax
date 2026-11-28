@@ -1,6 +1,6 @@
 # game-trax
 
-A private log of games between two people. Each person signs in with a username, a password, and a code from an authenticator app (TOTP). Results are stored in D1, and everyone sees the same record.
+A private log of games between two people. Build test: this line changed. Each person signs in with a username, a password, and a code from an authenticator app (TOTP). Results are stored in D1, and everyone sees the same record.
 
 ## Setup (no terminal needed)
 
