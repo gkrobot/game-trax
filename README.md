@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="public/brand/game-trax-wordmark.svg" alt="game-trax" width="260">
+</p>
+
+<p align="center">
   A private log of games between two people. Runs on Cloudflare Workers with a D1 database.
   Sign in with a username, a password, and a code from your authenticator app.
 </p>
@@ -48,6 +52,7 @@ Accounts live in the database, so you'll need to add one to the local database b
 | `src/data.ts` | Players, games, results, and stats |
 | `src/crypto.ts`, `src/totp.ts` | Password hashing and authenticator codes |
 | `public/` | The single-page app: HTML, CSS, and vanilla JavaScript |
+| `public/brand/` | Logos and icons: wordmark, mark, badge, monogram, favicons, and the home screen icon |
 | `migrations/` | D1 schema and sample data, applied in order |
 
 ## Notes and security
