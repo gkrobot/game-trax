@@ -1,10 +1,20 @@
-# game-trax
+<p align="center">
+  A private log of games between two people. Runs on Cloudflare Workers with a D1 database.
+  Sign in with a username, a password, and a code from your authenticator app.
+</p>
 
-A private log of games between two people. Each person signs in with a username, a password, and a code from an authenticator app (TOTP). Results are stored in D1, and everyone sees the same record.
+---
+
+## Features
+
+- **Log a game:** pick the date and game, choose the winner, and save. Log several games in a row without re-entering the date or game.
+- **Stats:** overall wins for each player, and a breakdown by game with each player's wins and the last time that game was played.
+- **History:** every result by date. Filter by game or winner, and edit or delete any result.
+- **Players & games:** add players and games as you need them. A name can't be reused, ignoring case.
 
 ## Setup (no terminal needed)
 
-1. **Create the database.** Storage & Databases → D1 → Create, named `game-trax`. Put its ID in `database_id` in `wrangler.toml`.
+1. **Create the database.** In the Cloudflare dashboard, go to Storage & Databases → D1 → Create, and name it `game-trax`. Put its ID in `database_id` in `wrangler.toml`.
 
 2. **Create the tables.** Open the database's Console and run `migrations/0001_init.sql`, `migrations/0002_seed_history.sql` (sample data), and `migrations/0003_allowed_usernames.sql`, in that order.
 
@@ -12,19 +22,38 @@ A private log of games between two people. Each person signs in with a username,
 
 4. **Deploy.** Save and deploy the Worker. Cloudflare builds from the `main` branch.
 
-5. **Create the login.** The app has no sign-up page. Accounts are created directly in the database, so you'll need to add a login before you can sign in. Ask for help adding the setup flow back if you need another login later.
+5. **Add your login.** There is no sign-up page, so accounts are created in the database. See the note below.
 
-6. **Sign in.** Enter the username and the password, then the current code.
+6. **Sign in.** Enter the username and the password, then the current code from your authenticator app.
+
+Optional cleanup: the `SETUP_TOKEN` secret from earlier versions is no longer used. Delete it in the dashboard.
 
 ## Local development
 
-Create `.dev.vars` (gitignored) with `SESSION_SECRET`. Then run `npm run db:migrate:local` and `npm run dev`.
+Create `.dev.vars` (gitignored) with `SESSION_SECRET`. Then run:
 
-## Notes
+```sh
+npm install
+npm run db:migrate:local
+npm run dev
+```
 
-- Sample data is placeholder content. Delete the `sample-*` rows in the Console, and add your own history with the Log a game tab.
-- Players and games can be added on the Players & games tab. A name can't be reused, ignoring case. A player or game with results can't be removed until those results are deleted.
-- Sessions last 12 hours. Logout clears the cookie in this browser only.
-- Sign-in is limited to three wrong codes per attempt. The username and password step is not rate limited yet.
-- The password hash and authenticator key are stored in D1. Anyone with D1 Console access can read them.
-- Preview deployments use the same D1 database as production. Changes made through a preview change your real data.
+Accounts live in the database, so you'll need to add one to the local database before you can sign in.
+
+## Project layout
+
+| Path | What it holds |
+| --- | --- |
+| `src/index.ts` | Routes, sign-in, sessions, and security headers |
+| `src/data.ts` | Players, games, results, and stats |
+| `src/crypto.ts`, `src/totp.ts` | Password hashing and authenticator codes |
+| `public/` | The single-page app: HTML, CSS, and vanilla JavaScript |
+| `migrations/` | D1 schema and sample data, applied in order |
+
+## Notes and security
+
+- Results are stored in D1. Anyone with D1 Console access can read them, along with the password hashes and authenticator keys, so keep your Cloudflare account protected with two-factor authentication.
+- Sessions are signed cookies that expire after 12 hours. Logout clears the cookie in this browser only.
+- Sign-in allows three wrong codes per attempt. The password step is not rate limited yet.
+- `wrangler.toml` has an empty `[previews]` block, so branch previews use the production database. Changes made through a preview change your real data.
+- `migrations/0002_seed_history.sql` is placeholder data. Delete the `sample-*` rows in the Console and add your own history.
