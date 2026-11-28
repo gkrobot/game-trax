@@ -10,26 +10,6 @@
 </head>
 <body>
   <main>
-    <section id="setup" hidden>
-      <h1>Set up game-trax</h1>
-      <p class="hint">Each person sets up their own login. Use the setup token you saved in the Worker's secrets. Setup for a username can only run once.</p>
-      <form id="setup-start">
-        <label>Username <input name="username" autocomplete="username" required></label>
-        <label>Password <input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
-        <label>Setup token <input name="setupToken" type="password" autocomplete="off" required></label>
-        <button type="submit">Continue</button>
-      </form>
-      <div id="setup-key-step" hidden>
-        <p>Add this account to Passwords or your authenticator app with <b>Enter setup key</b>, time-based, 6 digits, 30 seconds. Name it <code>game-trax</code>.</p>
-        <p class="key" id="setup-key"></p>
-        <form id="setup-confirm">
-          <label>Authenticator code <input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
-          <button type="submit">Confirm</button>
-        </form>
-      </div>
-      <p id="setup-error" class="error" role="alert"></p>
-    </section>
-
     <section id="login" hidden>
       <h1 class="brand">game-trax</h1>
       <form id="step-password" hidden>
@@ -44,7 +24,6 @@
         <button type="button" id="back" class="secondary">Back</button>
       </form>
       <p id="login-error" class="error" role="alert"></p>
-      <p><button type="button" id="show-setup" class="secondary">First time? Set up your login</button></p>
     </section>
 
     <section id="app" hidden>

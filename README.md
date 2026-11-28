@@ -1,6 +1,6 @@
 # game-trax
 
-A private log of games between two people. Build test: this line changed. Each person signs in with a username, a password, and a code from an authenticator app (TOTP). Results are stored in D1, and everyone sees the same record.
+A private log of games between two people. Each person signs in with a username, a password, and a code from an authenticator app (TOTP). Results are stored in D1, and everyone sees the same record.
 
 ## Setup (no terminal needed)
 
@@ -8,25 +8,17 @@ A private log of games between two people. Build test: this line changed. Each p
 
 2. **Create the tables.** Open the database's Console and run `migrations/0001_init.sql`, `migrations/0002_seed_history.sql` (sample data), and `migrations/0003_allowed_usernames.sql`, in that order.
 
-3. **Allow usernames.** In the Console, add each person's username to the allowed list:
-   ```sql
-   INSERT INTO allowed_usernames (username) VALUES ('your-username');
-   ```
-   Each username can set up its account once.
+3. **Set the Worker secret.** In the Worker, go to Settings → Variables and Secrets, and add `SESSION_SECRET` as a **Secret**: a long random string used to sign cookies.
 
-4. **Set the Worker secrets.** In the Worker, go to Settings → Variables and Secrets:
-   - `SETUP_TOKEN`: **Secret**, a long random string. Each person types it once on the setup page.
-   - `SESSION_SECRET`: **Secret**, another long random string. Used to sign cookies.
+4. **Deploy.** Save and deploy the Worker. Cloudflare builds from the `main` branch.
 
-5. **Deploy.** Save and deploy the Worker. Cloudflare builds from the `main` branch.
+5. **Create the login.** The app has no sign-up page. Accounts are created directly in the database, so you'll need to add a login before you can sign in. Ask for help adding the setup flow back if you need another login later.
 
-6. **Set up the account.** Open the Worker's URL in Safari. Tap "First time? Set up your login," then enter the username, a password of at least 12 characters, and the setup token. The page shows an authenticator key. Add it to Passwords or your authenticator app with "Enter setup key," then enter the 6-digit code to confirm. Setup can only run once for each username.
-
-7. **Sign in.** Enter the username and the password, then the current code.
+6. **Sign in.** Enter the username and the password, then the current code.
 
 ## Local development
 
-Create `.dev.vars` (gitignored) with `SETUP_TOKEN` and `SESSION_SECRET`. Then run `npm run db:migrate:local` and `npm run dev`. Open the local URL to set up an account against the local database.
+Create `.dev.vars` (gitignored) with `SESSION_SECRET`. Then run `npm run db:migrate:local` and `npm run dev`.
 
 ## Notes
 

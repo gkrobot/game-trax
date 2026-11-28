@@ -1,4 +1,4 @@
-import { hashPassword, hmacHex, timingSafeEqual, verifyPassword } from "./crypto";
+import { hmacHex, timingSafeEqual, verifyPassword } from "./crypto";
 import {
   createGame,
   createPlayer,
@@ -14,12 +14,11 @@ import {
   type Json,
   type Result,
 } from "./data";
-import { base32Decode, base32Encode, totpUri, verifyTotp } from "./totp";
+import { base32Decode, verifyTotp } from "./totp";
 
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
-  SETUP_TOKEN: string; // secret: typed once per person on the setup page
   SESSION_SECRET: string; // secret: signs cookies
 }
 
@@ -27,7 +26,6 @@ const SESSION_COOKIE = "gt_session";
 const PENDING_COOKIE = "gt_pending";
 const SESSION_TTL = 60 * 60 * 12;
 const PENDING_TTL = 300;
-const SETUP_TTL = 600;
 const MAX_CODE_ATTEMPTS = 3;
 const USERNAME_RE = /^[a-z0-9]{2,32}$/;
 const enc = new TextEncoder();
@@ -53,9 +51,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   const { pathname } = url;
   const method = request.method;
 
-  // Setup and login: public.
-  if (pathname === "/api/setup/start" && method === "POST") return setupStart(request, env, url);
-  if (pathname === "/api/setup/confirm" && method === "POST") return setupConfirm(request, env, url);
+  // Login: public.
   if (pathname === "/api/login/password" && method === "POST") return loginPassword(request, env, url);
   if (pathname === "/api/login/code" && method === "POST") return loginCode(request, env, url);
   if (pathname === "/api/logout" && method === "POST") return logout(request, url);
@@ -108,86 +104,12 @@ async function dispatch(
   return { status: 405, body: { error: "method not allowed" } };
 }
 
-// Usernames allowed to set up an account are listed in the allowed_usernames table.
-async function isAllowed(env: Env, username: string): Promise<boolean> {
-  if (!USERNAME_RE.test(username)) return false;
-  const row = await env.DB.prepare("SELECT username FROM allowed_usernames WHERE username = ?")
-    .bind(username)
-    .first();
-  return row !== null;
-}
-
 async function getAccount(env: Env, username: string): Promise<Account | null> {
   return env.DB.prepare(
     "SELECT username, password_hash, totp_secret, last_counter FROM accounts WHERE username = ?",
   )
     .bind(username)
     .first<Account>();
-}
-
-// Setup, step 1: check the setup token and username, then generate the authenticator key.
-// Nothing is saved as an account until the code is confirmed.
-async function setupStart(request: Request, env: Env, url: URL): Promise<Response> {
-  if (!sameOrigin(request, url)) return json({ error: "forbidden" }, 403);
-  const body = await readJson(request);
-  if (!body || typeof body.username !== "string" || typeof body.password !== "string" || typeof body.setupToken !== "string") {
-    return json({ error: "invalid request" }, 400);
-  }
-  const username = body.username.trim().toLowerCase();
-
-  // Check every condition before answering, so the response doesn't reveal which one failed.
-  const tokenOk = timingSafeEqual(enc.encode(body.setupToken), enc.encode(env.SETUP_TOKEN ?? ""));
-  const nameOk = (await isAllowed(env, username)) && (await getAccount(env, username)) === null;
-  if (!tokenOk || !nameOk) return json({ error: "setup details not accepted" }, 401);
-  if (body.password.length < 12) return json({ error: "password must be at least 12 characters" }, 400);
-
-  const totpSecret = base32Encode(crypto.getRandomValues(new Uint8Array(20)));
-  const passwordHash = await hashPassword(body.password);
-  const expiresAt = Math.floor(Date.now() / 1000) + SETUP_TTL;
-
-  await env.DB.prepare(
-    `INSERT INTO setup_pending (username, password_hash, totp_secret, expires_at) VALUES (?, ?, ?, ?)
-     ON CONFLICT(username) DO UPDATE SET password_hash = excluded.password_hash,
-       totp_secret = excluded.totp_secret, expires_at = excluded.expires_at`,
-  )
-    .bind(username, passwordHash, totpSecret, expiresAt)
-    .run();
-
-  return json({ key: totpSecret, uri: totpUri(totpSecret, username, "game-trax") });
-}
-
-// Setup, step 2: the person enters a code from their new entry. Only then is the account saved.
-async function setupConfirm(request: Request, env: Env, url: URL): Promise<Response> {
-  if (!sameOrigin(request, url)) return json({ error: "forbidden" }, 403);
-  const body = await readJson(request);
-  if (!body || typeof body.username !== "string" || typeof body.code !== "string") {
-    return json({ error: "invalid request" }, 400);
-  }
-  const username = body.username.trim().toLowerCase();
-  if ((await getAccount(env, username)) !== null) return json({ error: "not found" }, 404);
-
-  const pending = await env.DB.prepare(
-    "SELECT password_hash, totp_secret, expires_at FROM setup_pending WHERE username = ?",
-  )
-    .bind(username)
-    .first<{ password_hash: string; totp_secret: string; expires_at: number }>();
-  if (!pending || pending.expires_at * 1000 < Date.now()) {
-    return json({ error: "setup expired; start again" }, 400);
-  }
-
-  const counter = await verifyTotp(base32Decode(pending.totp_secret), body.code, -1);
-  if (counter === null) return json({ error: "invalid code" }, 401);
-
-  const result = await env.DB.prepare(
-    `INSERT OR IGNORE INTO accounts (username, password_hash, totp_secret, last_counter, created_at)
-     VALUES (?, ?, ?, ?, ?)`,
-  )
-    .bind(username, pending.password_hash, pending.totp_secret, counter, new Date().toISOString())
-    .run();
-  await env.DB.prepare("DELETE FROM setup_pending WHERE username = ?").bind(username).run();
-
-  if (result.meta.changes === 0) return json({ error: "not found" }, 404);
-  return json({ ok: true });
 }
 
 // Login, step 1: username and password. Issues a short-lived signed "pending" cookie.
