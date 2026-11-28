@@ -26,7 +26,7 @@ function newId(): string {
 }
 
 export async function listPlayers(db: D1Database): Promise<Result> {
-  const { results } = await db.prepare("SELECT id, name FROM players ORDER BY name").all();
+  const { results } = await db.prepare("SELECT id, name FROM players ORDER BY rowid").all();
   return { status: 200, body: { players: results } };
 }
 
@@ -148,7 +148,7 @@ export async function getStats(db: D1Database): Promise<Result> {
     .prepare(
       `SELECT p.id, p.name, COUNT(r.id) AS wins
          FROM players p LEFT JOIN results r ON r.winner_id = p.id
-        GROUP BY p.id ORDER BY wins DESC, p.name`,
+        GROUP BY p.id ORDER BY p.rowid`,
     )
     .all();
 

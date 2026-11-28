@@ -60,6 +60,12 @@ function playerClass(id) {
 }
 
 // ---------- Log a game ----------
+let selectedWinner = null;
+
+function updateSubmit() {
+  $("#log-submit").disabled = !($("#log-game").value && $("#log-date").value && selectedWinner);
+}
+
 async function renderLog() {
   await loadReference();
   $("#log-date").value ||= todayIso();
@@ -68,6 +74,7 @@ async function renderLog() {
   grid.replaceChildren();
   if (players.length === 0 || games.length === 0) {
     $("#log-status").textContent = "Add at least one player and one game under Players & games first.";
+    updateSubmit();
     return;
   }
   $("#log-status").textContent = "";
@@ -77,26 +84,41 @@ async function renderLog() {
     b.textContent = `${p.name} won`;
     b.className = playerClass(p.id);
     b.dataset.player = p.id;
+    b.setAttribute("aria-pressed", String(selectedWinner === p.id));
     grid.append(b);
   }
+  updateSubmit();
 }
 
-$("#log-winners").addEventListener("click", async (event) => {
+$("#log-winners").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-player]");
   if (!button) return;
+  selectedWinner = button.dataset.player;
+  for (const b of $("#log-winners").querySelectorAll("button[data-player]")) {
+    b.setAttribute("aria-pressed", String(b === button));
+  }
+  $("#log-status").textContent = "";
+  updateSubmit();
+});
+
+$("#log-game").addEventListener("change", updateSubmit);
+$("#log-date").addEventListener("change", updateSubmit);
+
+$("#log-submit").addEventListener("click", async () => {
   const gameId = $("#log-game").value;
   const playedOn = $("#log-date").value;
-  if (!gameId || !playedOn) {
-    $("#log-status").textContent = "Choose a date and a game first.";
-    return;
-  }
+  if (!gameId || !playedOn || !selectedWinner) return;
+  $("#log-submit").disabled = true;
   try {
-    await api("/api/results", { method: "POST", body: { played_on: playedOn, game_id: gameId, winner_id: button.dataset.player } });
+    await api("/api/results", { method: "POST", body: { played_on: playedOn, game_id: gameId, winner_id: selectedWinner } });
     const game = games.find((g) => g.id === gameId);
-    const winner = players.find((p) => p.id === button.dataset.player);
-    toast(`Saved: ${game?.name} to ${winner?.name}`);
+    const winner = players.find((p) => p.id === selectedWinner);
+    toast(`Saved: ${game?.name}, ${winner?.name} won`);
+    selectedWinner = null;
+    await renderLog();
   } catch (err) {
     $("#log-status").textContent = err.message;
+    updateSubmit();
   }
 });
 
@@ -106,15 +128,15 @@ async function renderStats() {
   const totals = $("#stats-players");
   totals.replaceChildren();
   const cards = [
-    { value: data.totalGames, label: "Games recorded" },
     ...data.players.map((p) => ({
       value: p.wins,
       label: `${p.name} wins (${data.totalGames ? Math.round((p.wins / data.totalGames) * 100) : 0}%)`,
     })),
+    { value: data.totalGames, label: "Games recorded", wide: true },
   ];
   for (const c of cards) {
     const card = document.createElement("div");
-    card.className = "stat-card";
+    card.className = c.wide ? "stat-card wide" : "stat-card";
     const v = document.createElement("div");
     v.className = "stat-value";
     v.textContent = String(c.value);

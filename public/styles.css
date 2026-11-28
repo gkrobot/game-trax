@@ -48,7 +48,10 @@ button.tab-button[aria-current="page"] { background: var(--accent); color: #fff;
 .winner-grid button { padding: 1.1rem 0.8rem; font-size: 1.05rem; border-radius: var(--radius); box-shadow: var(--shadow); }
 .winner-grid button.player-b { background: #fff; color: var(--accent-deep); border: 2px solid var(--accent); }
 .winner-grid button.player-b:hover { background: var(--accent-soft); }
-.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.8rem; }
+.winner-grid button[aria-pressed="true"] { outline: 3px solid var(--accent-deep); outline-offset: 2px; }
+button:disabled { opacity: 0.45; cursor: not-allowed; background: var(--accent); }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.stat-card.wide { grid-column: 1 / -1; }
 .stat-value { font-size: 2rem; font-weight: 700; color: var(--accent); }
 .stat-label { color: var(--muted); font-size: 0.9rem; }
 .bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
@@ -63,10 +66,11 @@ button.tab-button[aria-current="page"] { background: var(--accent); color: #fff;
 #history-list .row .meta { color: var(--muted); font-size: 0.9rem; }
 #history-list .row .edit { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem; align-items: end; }
 #history-list .row .edit label { margin: 0; }
-.inline-form { display: flex; gap: 0.6rem; margin-bottom: 0.8rem; }
-.inline-form input { flex: 1; }
-ul.plain { list-style: none; padding: 0; margin: 0; }
-ul.plain li { display: flex; justify-content: space-between; align-items: center; background: var(--card); border-radius: 10px; padding: 0.55rem 0.9rem; margin-bottom: 0.4rem; box-shadow: var(--shadow); }
+.inline-form { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1rem; }
+.inline-form input { flex: 1 1 220px; width: auto; }
+.inline-form button { flex: 0 0 auto; }
+ul.plain { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; }
+ul.plain li { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; background: var(--card); border-radius: 10px; padding: 0.55rem 0.9rem; box-shadow: var(--shadow); margin: 0; }
 #login, #setup { max-width: 380px; margin: 3rem auto; }
 #login form, #setup form { display: grid; gap: 0.2rem; }
 #login button, #setup button { margin-top: 0.4rem; }
