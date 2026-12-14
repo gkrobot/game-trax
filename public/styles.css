@@ -77,3 +77,6 @@ ul.plain li { display: flex; justify-content: space-between; align-items: center
 #login form, #setup form { display: grid; gap: 0.2rem; }
 #login button, #setup button { margin-top: 0.4rem; }
 .toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: var(--accent-deep); color: #fff; padding: 0.6rem 1rem; border-radius: 999px; box-shadow: var(--shadow); }
+
+/* iPhone Safari zooms into any field whose text is smaller than 16px, so keep fields at 16px. */
+input, select, textarea { font-size: 16px !important; }
