@@ -372,11 +372,20 @@ $("#form-game").addEventListener("submit", async (event) => {
 // ---------- Tabs ----------
 const renderers = { log: renderLog, stats: renderStats, history: renderHistory, manage: renderManage };
 function openTab(name) {
-  for (const b of document.querySelectorAll(".tab-button")) b.setAttribute("aria-current", b.dataset.tab === name ? "page" : "false");
+  for (const b of document.querySelectorAll(".tab-button[data-tab], .more-item")) b.setAttribute("aria-current", b.dataset.tab === name ? "page" : "false");
+  // The More button is highlighted while one of its tabs is showing.
+  const more = document.querySelector("nav .more");
+  more.open = false;
+  document.getElementById("more-toggle").setAttribute("aria-current", more.querySelector(`[data-tab="${name}"]`) ? "page" : "false");
   for (const t of document.querySelectorAll(".tab")) t.hidden = t.id !== `tab-${name}`;
   renderers[name]().catch((err) => toast(err.message));
 }
-for (const b of document.querySelectorAll(".tab-button")) b.addEventListener("click", () => openTab(b.dataset.tab));
+for (const b of document.querySelectorAll("[data-tab]")) b.addEventListener("click", () => openTab(b.dataset.tab));
+// Close the More menu when tapping anywhere outside it.
+document.addEventListener("click", (e) => {
+  const more = document.querySelector("nav .more");
+  if (more.open && !more.contains(e.target)) more.open = false;
+});
 
 // ---------- Session and login ----------
 function enterApp() {
