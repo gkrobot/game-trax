@@ -37,8 +37,13 @@
       <nav>
         <button type="button" data-tab="log" class="tab-button">Log a game</button>
         <button type="button" data-tab="stats" class="tab-button">Stats</button>
-        <button type="button" data-tab="history" class="tab-button">History</button>
-        <button type="button" data-tab="manage" class="tab-button">Players &amp; games</button>
+        <details class="more">
+          <summary class="tab-button" id="more-toggle">More</summary>
+          <div class="more-menu">
+            <button type="button" data-tab="history" class="more-item">History</button>
+            <button type="button" data-tab="manage" class="more-item">Players &amp; games</button>
+          </div>
+        </details>
       </nav>
 
       <section id="tab-log" class="tab">

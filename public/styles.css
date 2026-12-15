@@ -42,6 +42,27 @@ button.secondary:hover { background: #e8d4d4; }
 button.danger { background: transparent; color: var(--accent); padding: 0.3rem 0.6rem; }
 button.tab-button { background: #fff; color: var(--muted); box-shadow: var(--shadow); }
 button.tab-button[aria-current="page"] { background: var(--accent); color: #fff; box-shadow: 0 4px 10px rgba(185, 28, 28, 0.3); }
+button.tab-button, summary.tab-button { cursor: pointer; }
+summary.tab-button { border-radius: 999px; padding: 0.55rem 1.05rem; font-weight: 600; }
+
+/* "More" menu: History, Players & games. Sits at the right end of the tab row. */
+.more { position: relative; margin-left: auto; }
+.more summary { list-style: none; user-select: none; display: flex; align-items: center; gap: 0.4rem; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after {
+  content: ""; width: 0.4rem; height: 0.4rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-0.1rem);
+}
+.more[open] summary::after { transform: rotate(-135deg) translateY(-0.05rem); }
+.more-menu {
+  position: absolute; top: calc(100% + 0.3rem); right: 0; z-index: 20; min-width: 12rem; display: grid; gap: 0.1rem;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 0.3rem; box-shadow: 0 6px 18px rgba(127, 29, 29, 0.16);
+}
+button.more-item { background: none; color: var(--ink); border-radius: 8px; padding: 0.55rem 0.8rem; text-align: left; white-space: nowrap; font-weight: 500; }
+button.more-item:hover { background: var(--accent-soft); }
+button.more-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent-deep); font-weight: 600; }
+summary.tab-button { background: #fff; color: var(--muted); box-shadow: var(--shadow); }
+summary.tab-button[aria-current="page"] { background: var(--accent); color: #fff; }
 .card, .stat-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem 1.2rem; }
 .hint, .status { color: var(--muted); font-size: 0.9rem; margin: 0.3rem 0; }
 .error { color: var(--accent); font-size: 0.9rem; }
